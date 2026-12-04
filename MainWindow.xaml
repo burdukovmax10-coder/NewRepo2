@@ -1,0 +1,365 @@
+﻿<Window x:Class="CreditCardsApp.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Управление кредитными картами"
+        Height="760" Width="1280"
+        MinHeight="650" MinWidth="1150"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BgBrush}"
+        FontFamily="Segoe UI">
+
+    <Grid Margin="28">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!--ШАПКА-->
+        <Grid Grid.Row="0" Margin="0,0,0,20">
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="Управление кредитными картами" Style="{StaticResource H1}" />
+                <TextBlock Text="Учёт карт, балансов и операций"
+                           Foreground="{StaticResource TextMutedBrush}"
+                           Margin="0,4,0,0" />
+            </StackPanel>
+
+            <Border HorizontalAlignment="Right"
+                    VerticalAlignment="Center"
+                    Background="{StaticResource PanelBrush}"
+                    CornerRadius="20"
+                    Padding="14,8">
+                <StackPanel Orientation="Horizontal">
+                    <Ellipse x:Name="StatusDot"
+                             Width="8" Height="8"
+                             Fill="{StaticResource SuccessBrush}"
+                             VerticalAlignment="Center"
+                             Margin="0,0,8,0" />
+                    <TextBlock x:Name="ConnectionStatus"
+                               Text="Подключение к базе..."
+                               FontSize="12"
+                               Foreground="{StaticResource TextMutedBrush}"
+                               VerticalAlignment="Center" />
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!--ВКЛАДКИ-->
+        <TabControl Grid.Row="1">
+
+            <!--КАРТЫ-->
+            <TabItem Header="Карты">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="370" />
+                    </Grid.ColumnDefinitions>
+
+                    <!--Таблица карт-->
+                    <Border Grid.Column="0"
+                            Background="{StaticResource PanelBrush}"
+                            CornerRadius="14"
+                            Padding="18"
+                            Margin="0,0,18,0">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <Grid Grid.Row="0" Margin="0,0,0,14">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="320" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <Grid Grid.Column="0">
+                                    <TextBox x:Name="SearchBox"
+                                             Height="36"
+                                             TextChanged="SearchBox_TextChanged" />
+                                    <TextBlock Text="Поиск: номер, банк, владелец"
+                                               Margin="12,0,0,0"
+                                               VerticalAlignment="Center"
+                                               Foreground="#A0A8BA"
+                                               IsHitTestVisible="False">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Text, ElementName=SearchBox}" Value="">
+                                                        <Setter Property="Visibility" Value="Visible" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </Grid>
+
+                                <StackPanel Grid.Column="1"
+                                            Orientation="Horizontal"
+                                            HorizontalAlignment="Right"
+                                            VerticalAlignment="Center">
+                                    <TextBlock x:Name="CardsCountText"
+                                               Text="Всего карт: 0"
+                                               Foreground="{StaticResource TextMutedBrush}"
+                                               VerticalAlignment="Center" />
+                                    <Button Content="Обновить"
+                                            Style="{StaticResource SecondaryButton}"
+                                            Height="36"
+                                            Margin="12,0,0,0"
+                                            Click="RefreshCards_Click" />
+                                </StackPanel>
+                            </Grid>
+
+                            <DataGrid x:Name="CardsGrid"
+                                      Grid.Row="1"
+                                      SelectionChanged="CardsGrid_SelectionChanged">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Карта"
+                                                        Binding="{Binding MaskedNumber}"
+                                                        Width="165" />
+                                    <DataGridTextColumn Header="Банк"
+                                                        Binding="{Binding BankName}"
+                                                        Width="125" />
+                                    <DataGridTextColumn Header="Владелец"
+                                                        Binding="{Binding HolderName}"
+                                                        Width="*" />
+                                    <DataGridTextColumn Header="Срок"
+                                                        Binding="{Binding ExpiryDate}"
+                                                        Width="60" />
+                                    <DataGridTextColumn Header="Баланс"
+                                                        Binding="{Binding Balance, StringFormat={}{0:N2} ₽}"
+                                                        Width="120">
+                                        <DataGridTextColumn.ElementStyle>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="HorizontalAlignment" Value="Right" />
+                                                <Setter Property="FontWeight" Value="SemiBold" />
+                                            </Style>
+                                        </DataGridTextColumn.ElementStyle>
+                                    </DataGridTextColumn>
+                                    <DataGridTemplateColumn Header="Статус" Width="125">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <Border x:Name="StatusPill"
+                                                        Background="#E8F7F0"
+                                                        CornerRadius="10"
+                                                        Padding="8,3"
+                                                        HorizontalAlignment="Left">
+                                                    <TextBlock x:Name="StatusText"
+                                                               Text="{Binding Status}"
+                                                               FontSize="12"
+                                                               Foreground="#1F8A5B" />
+                                                </Border>
+                                                <DataTemplate.Triggers>
+                                                    <DataTrigger Binding="{Binding Status}" Value="Заблокирована">
+                                                        <Setter TargetName="StatusPill" Property="Background" Value="#FDECEC" />
+                                                        <Setter TargetName="StatusText" Property="Foreground" Value="#D33A3A" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Status}" Value="Просрочена">
+                                                        <Setter TargetName="StatusPill" Property="Background" Value="#FFF4E5" />
+                                                        <Setter TargetName="StatusText" Property="Foreground" Value="#B26A00" />
+                                                    </DataTrigger>
+                                                </DataTemplate.Triggers>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+
+                            <TextBlock Grid.Row="2"
+                                       Text="Выберите карту в таблице, чтобы изменить её данные"
+                                       Style="{StaticResource Muted}"
+                                       Margin="0,12,0,0" />
+                        </Grid>
+                    </Border>
+
+                    <!-- Форма карты -->
+                    <Border Grid.Column="1"
+                            Background="{StaticResource PanelBrush}"
+                            CornerRadius="14"
+                            Padding="20">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel>
+                                <TextBlock x:Name="FormTitle"
+                                           Text="Новая карта"
+                                           Style="{StaticResource H2}" />
+                                <TextBlock Text="Заполните данные и нажмите «Добавить карту»"
+                                           Style="{StaticResource Muted}"
+                                           Margin="0,4,0,0" />
+
+                                <TextBlock Text="Номер карты (16 цифр)"
+                                           Style="{StaticResource FieldLabel}"
+                                           Margin="0,18,0,5" />
+                                <TextBox x:Name="NumberBox"
+                                         MaxLength="19"
+                                         ToolTip="Например: 4276 3800 1234 5678" />
+
+                                <TextBlock Text="Банк" Style="{StaticResource FieldLabel}" Margin="0,12,0,5" />
+                                <TextBox x:Name="BankBox" MaxLength="100" />
+
+                                <TextBlock Text="Владелец карты" Style="{StaticResource FieldLabel}" Margin="0,12,0,5" />
+                                <TextBox x:Name="HolderBox" MaxLength="100" />
+
+                                <Grid Margin="0,12,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="12" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="Срок (ММ/ГГ)" Style="{StaticResource FieldLabel}" />
+                                        <TextBox x:Name="ExpiryBox" MaxLength="5" ToolTip="Например: 12/27" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="Баланс, ₽" Style="{StaticResource FieldLabel}" />
+                                        <TextBox x:Name="BalanceBox" Text="0" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <TextBlock Text="Статус" Style="{StaticResource FieldLabel}" Margin="0,12,0,5" />
+                                <ComboBox x:Name="StatusCombo" />
+
+                                <Grid Margin="0,20,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="12" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Button x:Name="SaveButton"
+                                            Grid.Column="0"
+                                            Content="Добавить карту"
+                                            Style="{StaticResource PrimaryButton}"
+                                            Click="SaveCard_Click" />
+                                    <Button Grid.Column="2"
+                                            Content="Очистить"
+                                            Style="{StaticResource SecondaryButton}"
+                                            Click="ClearForm_Click" />
+                                </Grid>
+
+                                <Button x:Name="DeleteButton"
+                                        Content="Удалить выбранную карту"
+                                        Style="{StaticResource DangerButton}"
+                                        IsEnabled="False"
+                                        Margin="0,10,0,0"
+                                        Click="DeleteCard_Click" />
+
+                                <TextBlock Text="Данные сохраняются в SQL Server через ADO.NET."
+                                           Style="{StaticResource Muted}"
+                                           Margin="0,16,0,0"
+                                           TextWrapping="Wrap" />
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+            <!--ОПЕРАЦИИ-->
+            <TabItem Header="Операции">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="370" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Форма операции -->
+                    <Border Grid.Column="0"
+                            Background="{StaticResource PanelBrush}"
+                            CornerRadius="14"
+                            Padding="20"
+                            Margin="0,0,18,0">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel>
+                                <TextBlock Text="Новая операция" Style="{StaticResource H2}" />
+                                <TextBlock Text="Пополнение или списание по карте"
+                                           Style="{StaticResource Muted}"
+                                           Margin="0,4,0,0" />
+
+                                <TextBlock Text="Карта" Style="{StaticResource FieldLabel}" Margin="0,18,0,5" />
+                                <ComboBox x:Name="CardSelector"
+                                          DisplayMemberPath="DisplayName"
+                                          SelectedValuePath="Id" />
+
+                                <TextBlock Text="Тип операции" Style="{StaticResource FieldLabel}" Margin="0,12,0,5" />
+                                <ComboBox x:Name="OpTypeCombo" />
+
+                                <TextBlock Text="Сумма, ₽" Style="{StaticResource FieldLabel}" Margin="0,12,0,5" />
+                                <TextBox x:Name="AmountBox" ToolTip="Например: 1500 или 1500,50" />
+
+                                <TextBlock Text="Комментарий" Style="{StaticResource FieldLabel}" Margin="0,12,0,5" />
+                                <TextBox x:Name="CommentBox"
+                                         Style="{StaticResource MultilineTextBox}"
+                                         MaxLength="200" />
+
+                                <Button Content="Провести операцию"
+                                        Style="{StaticResource PrimaryButton}"
+                                        Margin="0,18,0,0"
+                                        Click="AddOperation_Click" />
+
+                                <TextBlock Text="При списании баланс карты уменьшится, при пополнении — увеличится. Операция сохраняется в истории."
+                                           Style="{StaticResource Muted}"
+                                           Margin="0,14,0,0"
+                                           TextWrapping="Wrap" />
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Border>
+
+                    <!-- История операций -->
+                    <Border Grid.Column="1"
+                            Background="{StaticResource PanelBrush}"
+                            CornerRadius="14"
+                            Padding="18">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+
+                            <Grid Grid.Row="0" Margin="0,0,0,12">
+                                <TextBlock Text="История операций" Style="{StaticResource H2}" />
+                                <TextBlock x:Name="OperationsCountText"
+                                           Text="Операций: 0"
+                                           Foreground="{StaticResource TextMutedBrush}"
+                                           HorizontalAlignment="Right"
+                                           VerticalAlignment="Center" />
+                            </Grid>
+
+                            <DataGrid x:Name="OperationsGrid" Grid.Row="1">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Дата"
+                                                        Binding="{Binding OpDate, StringFormat={}{0:dd.MM.yyyy HH:mm}}"
+                                                        Width="135" />
+                                    <DataGridTextColumn Header="Карта"
+                                                        Binding="{Binding CardDisplay}"
+                                                        Width="185" />
+                                    <DataGridTextColumn Header="Тип"
+                                                        Binding="{Binding OpType}"
+                                                        Width="110" />
+                                    <DataGridTemplateColumn Header="Сумма" Width="120">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <TextBlock x:Name="AmountTextBlock"
+                                                           Text="{Binding AmountText}"
+                                                           FontWeight="SemiBold"
+                                                           HorizontalAlignment="Right"
+                                                           Foreground="#1F8A5B" />
+                                                <DataTemplate.Triggers>
+                                                    <DataTrigger Binding="{Binding OpType}" Value="Списание">
+                                                        <Setter TargetName="AmountTextBlock" Property="Foreground" Value="#D33A3A" />
+                                                    </DataTrigger>
+                                                </DataTemplate.Triggers>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTextColumn Header="Комментарий"
+                                                        Binding="{Binding Comment}"
+                                                        Width="*" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+        </TabControl>
+    </Grid>
+</Window>
